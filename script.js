@@ -1,3 +1,4 @@
+// Banco de 50 palavras possíveis. O sorteio embaralha esta lista e não repete itens.
 const palavrasOriginais = [
   "Papai Noel safado", "Rena tarada", "Bisha", "Boquete", "Presente surpresa",
   "Vibrador", "Peru assado", "Calcinha", "Noite quente", "Motel",
@@ -11,7 +12,7 @@ const palavrasOriginais = [
   "Contatinho", "Chocolate", "Ceia", "Broxada", "Decoração"
 ];
 
-// Cartelas transcritas do PDF enviado. O centro é sempre livre.
+// Cartelas cadastradas no sistema. Cada uma tem 25 casas, sendo o centro uma casa livre.
 const cartelas = [
   [
     "Bisha","Soco na costela","Família","Motel","Ceia",
@@ -92,11 +93,17 @@ const cardStatus = document.getElementById("cardStatus");
 const cardsTotal = document.querySelector(".cards-total");
 const winnerPanel = document.getElementById("winnerPanel");
 const playerName = document.getElementById("playerName");
+// Elementos do aviso fixo que aparece no topo da tela.
+const topAnnouncement = document.getElementById("topAnnouncement");
+const topAnnouncementText = document.getElementById("topAnnouncementText");
+const topAnnouncementButton = document.getElementById("topAnnouncementButton");
 
+// Padroniza acentos e maiúsculas para comparar palavras sem diferenças de escrita.
 function normalizar(texto) {
   return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
 
+// Embaralha uma cópia da lista para que cada rodada tenha uma ordem aleatória.
 function embaralhar(lista) {
   const copia = [...lista];
   for (let i = copia.length - 1; i > 0; i--) {
@@ -124,6 +131,7 @@ function detalheDaVitoria(indice) {
   return null;
 }
 
+// Calcula quantas palavras da cartela já saíram. A vitória exige as 24 palavras, não linhas ou diagonais.
 function estadoCartela(indice) {
   const marcadas = new Set(historico.map(normalizar));
   const valores = cartelas[indice];
@@ -142,6 +150,51 @@ function estadoCartela(indice) {
     ganhou: totalMarcadas === 24,
     quase: totalMarcadas === 23
   };
+}
+
+// Atualiza o aviso flutuante conforme o estado geral das cartelas.
+// A mensagem fica fixa no alto da tela para não depender da posição da conferência.
+function atualizarAvisoDoTopo() {
+  const ganhadoras = obterGanhadoras();
+  const quase = obterQuaseGanhadoras();
+
+  // Vitória tem prioridade sobre o aviso de quase ganhador.
+  if (ganhadoras.length > 0) {
+    topAnnouncement.hidden = false;
+    topAnnouncement.className = "top-announcement is-winner";
+    topAnnouncementText.textContent = "🏆 TEM GANHADOR! VAMOS CONFERIR";
+    topAnnouncementButton.hidden = false;
+    topAnnouncementButton.textContent = "Ver ganhador(es)!";
+    topAnnouncementButton.onclick = () => {
+      // Leva a pessoa até a conferência e abre os detalhes automaticamente.
+      conferirTodas();
+      winnerPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+      const revealButton = document.getElementById("revealWinners");
+      if (revealButton) revealButton.click();
+    };
+    return;
+  }
+
+  if (quase.length > 0) {
+    const primeiro = quase[0];
+    const nome = nomesJogadores[primeiro.indice];
+    topAnnouncement.hidden = false;
+    topAnnouncement.className = "top-announcement is-near";
+    topAnnouncementText.textContent = `Já tem alguém pela bola da sorte 😈🔥 ${nome ? `(${nome})` : `(Cartela ${primeiro.indice + 1})`} está com 23 de 24 palavras!`;
+    topAnnouncementButton.hidden = false;
+    topAnnouncementButton.textContent = "Ver cartela quase completa";
+    topAnnouncementButton.onclick = () => {
+      cartelaSelecionada = primeiro.indice;
+      playerName.value = nomesJogadores[cartelaSelecionada] || "";
+      renderizarCartelas();
+      document.getElementById("bingoCard").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    return;
+  }
+
+  // Sem cartela quase completa ou vencedora, o aviso desaparece.
+  topAnnouncement.hidden = true;
+  topAnnouncementButton.hidden = true;
 }
 
 function renderizarAbas() {
@@ -201,6 +254,7 @@ function obterQuaseGanhadoras() {
     .filter(item => item.estado.quase);
 }
 
+// Atualiza o painel de conferência que fica abaixo das cartelas.
 function conferirTodas() {
   const ganhadoras = obterGanhadoras();
   const quase = obterQuaseGanhadoras();
@@ -218,6 +272,7 @@ function conferirTodas() {
   renderizarAbas();
 }
 
+// Mostra dados de cada ganhador, destaca a última palavra e oferece desempate se necessário.
 function mostrarDetalhesGanhadores(ganhadoras) {
   const details = document.getElementById("winnerDetails");
   if (!details) return;
@@ -262,6 +317,8 @@ function renderizarCartelas() {
   renderizarAbas();
   renderizarCartelaAtual();
   conferirTodas();
+  // Mantém o aviso do topo sincronizado com todas as cartelas.
+  atualizarAvisoDoTopo();
 }
 
 function iniciarSorteio() {
@@ -273,6 +330,7 @@ function iniciarSorteio() {
   renderizarCartelas();
 }
 
+// Sorteia uma palavra ainda disponível, registra no histórico e atualiza todas as cartelas.
 function sortear() {
   if (disponiveis.length === 0) {
     mostrarToast("🎉 Todas as 50 palavras já foram sorteadas!");
@@ -284,16 +342,13 @@ function sortear() {
   wordDisplay.innerHTML = `<span class="word">${escaparHTML(palavra)}</span>`;
   atualizarTela();
   renderizarCartelas();
-  const ganhadoras = obterGanhadoras();
-  const quase = obterQuaseGanhadoras();
-  if (ganhadoras.length) mostrarToast("🏆 TEM GANHADOR! VAMOS CONFERIR");
-  else if (quase.length) mostrarToast("Já tem alguém pela bola da sorte 😈🔥");
   if (disponiveis.length === 0) {
     drawButton.disabled = true;
     mostrarToast("🎉 Última palavra! Confira as cartelas!");
   }
 }
 
+// Desfaz o último sorteio e devolve a palavra ao conjunto de palavras disponíveis.
 function desfazer() {
   if (!historico.length) return;
   const palavra = historico.pop();
@@ -307,6 +362,7 @@ function desfazer() {
   drawButton.disabled = false;
 }
 
+// Atualiza contador, barra de progresso e histórico de palavras sorteadas.
 function atualizarTela() {
   const total = historico.length;
   counter.textContent = `${total} de ${palavrasOriginais.length} palavras sorteadas`;
@@ -319,6 +375,7 @@ function atualizarTela() {
     : "As palavras sorteadas aparecerão aqui.";
 }
 
+// Protege textos digitados/exibidos para evitar que sejam interpretados como HTML.
 function escaparHTML(texto) {
   return String(texto).replace(/[&<>"']/g, caractere => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"

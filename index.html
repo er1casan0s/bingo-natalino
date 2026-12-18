@@ -8,6 +8,12 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Aviso fixo no topo: deixa os alertas visíveis mesmo quando a conferência está no fim da página. -->
+  <aside class="top-announcement" id="topAnnouncement" role="alert" aria-live="assertive" hidden>
+    <div class="top-announcement-text" id="topAnnouncementText"></div>
+    <button type="button" class="top-announcement-button" id="topAnnouncementButton" hidden></button>
+  </aside>
+
   <main class="page">
     <section class="game-card">
       <div class="banner">

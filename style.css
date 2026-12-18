@@ -146,3 +146,47 @@ footer { padding:15px; text-align:center; color:#816b52; background:#fff1d7; fon
   .cell-word { padding-top:7px; }
 }
 .missing-name { color:#8a4b16; font-size:.82rem; font-style:italic; }
+
+/* Faixa fixa no topo da janela: os alertas aparecem mesmo com a conferência distante na página. */
+.top-announcement {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: min(760px, calc(100% - 24px));
+  padding: 14px 18px;
+  border: 3px solid #e4ad3c;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  text-align: center;
+  animation: announcementDrop .28s ease-out;
+}
+.top-announcement[hidden] { display: none; }
+.top-announcement-text { font-weight: 1000; font-size: clamp(.98rem, 2.8vw, 1.2rem); }
+.top-announcement.is-near { color: #612c08; background: #fff0c9; border-color: #dc9b26; }
+.top-announcement.is-winner { color: #fff; background: linear-gradient(120deg, #145333, #26734d); border-color: #f5c75e; }
+.top-announcement-button {
+  padding: 9px 14px;
+  color: #fff;
+  background: #941d22;
+  border: 2px solid rgba(255,255,255,.75);
+  border-radius: 10px;
+  font-size: .9rem;
+  white-space: nowrap;
+}
+.top-announcement.is-winner .top-announcement-button { color: #4a2b08; background: #ffdc7c; border-color: #fff0b5; }
+@keyframes announcementDrop {
+  from { opacity: 0; transform: translate(-50%, -18px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media(max-width:600px) {
+  .top-announcement { top: 7px; padding: 11px 12px; gap: 8px; }
+  .top-announcement-button { width: 100%; }
+  body { padding-top: 14px; }
+}
