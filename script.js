@@ -106,43 +106,42 @@ function embaralhar(lista) {
   return copia;
 }
 
-function linhasDeBingo() {
-  const linhas = [];
-  for (let r = 0; r < 5; r++) linhas.push([0,1,2,3,4].map(c => r * 5 + c));
-  for (let c = 0; c < 5; c++) linhas.push([0,1,2,3,4].map(r => r * 5 + c));
-  linhas.push([0,6,12,18,24], [4,8,12,16,20]);
-  return linhas;
-}
-
-const linhasVencedoras = linhasDeBingo();
-
 function detalheDaVitoria(indice) {
   const palavras = cartelas[indice];
-  const opcoes = linhasVencedoras.map(linha => {
-    const indicesDeSorteio = linha
-      .filter(pos => palavras[pos] !== "LIVRE")
-      .map(pos => historico.findIndex(sorteada => normalizar(sorteada) === normalizar(palavras[pos])));
-    if (indicesDeSorteio.some(pos => pos === -1)) return null;
-    const indiceDecisivoNoHistorico = Math.max(...indicesDeSorteio);
-    const posicaoDecisiva = linha.find(pos => palavras[pos] !== "LIVRE" &&
-      historico[indiceDecisivoNoHistorico] &&
-      normalizar(palavras[pos]) === normalizar(historico[indiceDecisivoNoHistorico]));
-    return { linha, indiceDecisivoNoHistorico, posicaoDecisiva, palavra: historico[indiceDecisivoNoHistorico] };
-  }).filter(Boolean).sort((a, b) => a.indiceDecisivoNoHistorico - b.indiceDecisivoNoHistorico);
-  return opcoes[0] || null;
+  // A palavra decisiva é a última palavra sorteada que aparece nesta cartela.
+  for (let h = historico.length - 1; h >= 0; h--) {
+    const posicao = palavras.findIndex(palavra =>
+      palavra !== "LIVRE" && normalizar(palavra) === normalizar(historico[h])
+    );
+    if (posicao !== -1) {
+      return {
+        posicaoDecisiva: posicao,
+        palavra: historico[h],
+        numeroCasa: posicao + 1
+      };
+    }
+  }
+  return null;
 }
 
 function estadoCartela(indice) {
   const marcadas = new Set(historico.map(normalizar));
   const valores = cartelas[indice];
-  const marcacoes = valores.map((palavra, i) => palavra === "LIVRE" || marcadas.has(normalizar(palavra)));
-  const linhasCompletas = linhasVencedoras.filter(linha => linha.every(pos => marcacoes[pos]));
-  const totalMarcadas = marcacoes.filter(Boolean).length - 1; // não conta o centro livre
-  const linhasComFalta = linhasVencedoras.filter(linha => {
-    const quantidade = linha.filter(pos => marcacoes[pos]).length;
-    return quantidade === 4;
-  });
-  return { marcacoes, linhasCompletas, linhasQuase: linhasComFalta, totalMarcadas, ganhou: linhasCompletas.length > 0 };
+  const marcacoes = valores.map(palavra =>
+    palavra === "LIVRE" || marcadas.has(normalizar(palavra))
+  );
+  // A casa central é livre. Portanto, a cartela completa tem 24 palavras marcadas.
+  const totalMarcadas = marcacoes.filter((marcada, posicao) =>
+    valores[posicao] !== "LIVRE" && marcada
+  ).length;
+  const faltam = 24 - totalMarcadas;
+  return {
+    marcacoes,
+    totalMarcadas,
+    faltam,
+    ganhou: totalMarcadas === 24,
+    quase: totalMarcadas === 23
+  };
 }
 
 function renderizarAbas() {
@@ -171,10 +170,10 @@ function renderizarCartelaAtual() {
   const palavras = cartelas[cartelaSelecionada];
   cardTitle.textContent = `CARTELA ${cartelaSelecionada + 1}`;
   cardProgress.textContent = `${estado.totalMarcadas}/24 marcadas`;
+  const detalheVitoria = estado.ganhou ? detalheDaVitoria(cartelaSelecionada) : null;
   bingoGrid.innerHTML = palavras.map((palavra, i) => {
     const livre = palavra === "LIVRE";
     const marcada = estado.marcacoes[i];
-    const detalheVitoria = estado.ganhou ? detalheDaVitoria(cartelaSelecionada) : null;
     const decisiva = !livre && detalheVitoria && detalheVitoria.posicaoDecisiva === i;
     const classes = ["bingo-cell", marcada ? "marked" : "", livre ? "free" : "", decisiva ? "decisive" : ""].filter(Boolean).join(" ");
     const conteudo = livre ? "🎄" : escaparHTML(palavra);
@@ -183,15 +182,13 @@ function renderizarCartelaAtual() {
   }).join("");
 
   cardStatus.classList.toggle("winner", estado.ganhou);
-  cardStatus.classList.remove("almost-winner");
+  cardStatus.classList.toggle("almost-winner", estado.quase);
   if (estado.ganhou) {
-    cardStatus.textContent = `🏆 BINGO! ${estado.linhasCompletas.length} linha(s) completa(s)!`;
-  } else if (estado.linhasQuase.length) {
-    cardStatus.textContent = "😈🔥 FALTA SÓ UMA PALAVRA PARA O BINGO!";
-    cardStatus.classList.add("almost-winner");
+    cardStatus.textContent = "🏆 CARTELA COMPLETA! BINGO!";
+  } else if (estado.quase) {
+    cardStatus.textContent = "😈🔥 Já tem alguém pela bola da sorte! Falta só 1 palavra para completar a cartela!";
   } else {
-    cardStatus.classList.remove("almost-winner");
-    cardStatus.textContent = `Faltam palavras para completar uma linha. ${estado.totalMarcadas} de 24 casas marcadas.`;
+    cardStatus.textContent = `Faltam ${estado.faltam} palavras para completar a cartela. ${estado.totalMarcadas} de 24 casas marcadas.`;
   }
 }
 
@@ -201,7 +198,7 @@ function obterGanhadoras() {
 
 function obterQuaseGanhadoras() {
   return cartelas.map((_, i) => ({ indice: i, estado: estadoCartela(i) }))
-    .filter(item => !item.estado.ganhou && item.estado.linhasQuase.length > 0);
+    .filter(item => item.estado.quase);
 }
 
 function conferirTodas() {
@@ -214,9 +211,9 @@ function conferirTodas() {
     document.getElementById("revealWinners").addEventListener("click", () => mostrarDetalhesGanhadores(ganhadoras));
   } else if (quase.length) {
     const verbo = quase.length === 1 ? "está" : "estão";
-    winnerPanel.innerHTML = `<strong>Já tem alguém pela bola da sorte 😈🔥</strong><p>${quase.map(item => `Cartela ${item.indice + 1}${nomesJogadores[item.indice] ? ` · ${escaparHTML(nomesJogadores[item.indice])}` : ""}`).join(" | " )} ${verbo} a uma palavra de fechar uma linha!</p>`;
+    winnerPanel.innerHTML = `<strong>Já tem alguém pela bola da sorte 😈🔥</strong><p>${quase.map(item => `Cartela ${item.indice + 1}${nomesJogadores[item.indice] ? ` · ${escaparHTML(nomesJogadores[item.indice])}` : ""}`).join(" | ")} ${verbo} com 23 de 24 palavras marcadas. Falta só uma para fechar a cartela inteira!</p>`;
   } else {
-    winnerPanel.innerHTML = "<strong>Conferência de ganhadores</strong><p>Nenhuma cartela completou uma linha, coluna ou diagonal até agora.</p>";
+    winnerPanel.innerHTML = "<strong>Conferência de ganhadores</strong><p>Ninguém completou as 24 palavras da cartela ainda.</p>";
   }
   renderizarAbas();
 }
@@ -225,14 +222,17 @@ function mostrarDetalhesGanhadores(ganhadoras) {
   const details = document.getElementById("winnerDetails");
   if (!details) return;
   details.hidden = false;
-  details.innerHTML = `<p class="winner-intro">Confira a cartela, a sequência vencedora e a palavra que fechou o bingo:</p>${ganhadoras.map(item => {
+  details.innerHTML = `<p class="winner-intro">Estas cartelas completaram todas as 24 palavras. A casa central é livre:</p>${ganhadoras.map(item => {
     const detalhe = detalheDaVitoria(item.indice);
-    const numeros = (detalhe?.linha || item.estado.linhasCompletas[0]).map(pos => pos + 1);
+    const casasMarcadas = cartelas[item.indice]
+      .map((palavra, posicao) => palavra !== "LIVRE" ? posicao + 1 : null)
+      .filter(numero => numero !== null);
     const palavraDecisiva = detalhe?.palavra || "Palavra sorteada";
+    const numeroCasa = detalhe?.numeroCasa || "-";
     const nome = nomesJogadores[item.indice] || "Nome não informado";
     const avisoNome = nomesJogadores[item.indice] ? "" : '<p class="missing-name">Preencha o nome no campo da cartela para identificar o jogador.</p>';
-    return `<article class="winner-detail-card"><h3>🏅 ${escaparHTML(nome)}</h3>${avisoNome}<p><b>Cartela:</b> ${item.indice + 1}</p><p><b>Números da linha vencedora:</b> ${numeros.join(" · ")}</p><p><b>Palavra que fechou:</b> <span class="decisive-word">${escaparHTML(palavraDecisiva)}</span></p><button type="button" class="show-card-button" data-show-card="${item.indice}">Ver esta cartela destacada</button></article>`;
-  }).join("")}${ganhadoras.length > 1 ? `<section class="tiebreak"><h3>😈 Mais de um ganhador! Desempate da pedra</h3><p>Escolha a regra e peça para cada ganhador tirar uma pedra. Registre o número de cada um:</p><label for="stoneRule">Quem vence?</label><select id="stoneRule"><option value="min">Quem tirar a pedra MENOR</option><option value="max">Quem tirar a pedra MAIOR</option></select><div class="stone-inputs">${ganhadoras.map(item => `<label>${escaparHTML(nomesJogadores[item.indice] || `Cartela ${item.indice + 1}`)}<input type="number" min="0" step="1" class="stone-number" data-stone-card="${item.indice}" placeholder="Número da pedra"></label>`).join("")}</div><button type="button" class="resolve-tie" id="resolveTie">Resolver desempate</button><p id="tieResult" class="tie-result" aria-live="polite"></p></section>` : ""}`;
+    return `<article class="winner-detail-card"><h3>🏅 ${escaparHTML(nome)}</h3>${avisoNome}<p><b>Número da cartela:</b> ${item.indice + 1}</p><p><b>Casas da cartela:</b> ${casasMarcadas.join(" · ")}</p><p><b>Palavra que completou a cartela:</b> <span class="decisive-word">${escaparHTML(palavraDecisiva)}</span> (casa ${numeroCasa})</p><button type="button" class="show-card-button" data-show-card="${item.indice}">Ver esta cartela destacada</button></article>`;
+  }).join("")}${ganhadoras.length > 1 ? `<section class="tiebreak"><h3>😈 Mais de um ganhador! Desempate da pedra</h3><p>Peça para cada ganhador tirar uma pedra e registre o número. Vence quem tirar a pedra escolhida:</p><label for="stoneRule">Regra do desempate</label><select id="stoneRule"><option value="min">Quem tirar a pedra MENOR</option><option value="max">Quem tirar a pedra MAIOR</option></select><div class="stone-inputs">${ganhadoras.map(item => `<label>${escaparHTML(nomesJogadores[item.indice] || `Cartela ${item.indice + 1}`)}<input type="number" min="0" step="1" class="stone-number" data-stone-card="${item.indice}" placeholder="Número da pedra"></label>`).join("")}</div><button type="button" class="resolve-tie" id="resolveTie">Resolver desempate</button><p id="tieResult" class="tie-result" aria-live="polite"></p></section>` : ""}`;
   details.querySelectorAll("[data-show-card]").forEach(button => button.addEventListener("click", () => {
     cartelaSelecionada = Number(button.dataset.showCard);
     playerName.value = nomesJogadores[cartelaSelecionada] || "";
