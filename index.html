@@ -12,6 +12,8 @@
   <aside class="top-announcement" id="topAnnouncement" role="alert" aria-live="assertive" hidden>
     <div class="top-announcement-text" id="topAnnouncementText"></div>
     <button type="button" class="top-announcement-button" id="topAnnouncementButton" hidden></button>
+    <!-- Este segundo botão só aparece quando há vencedor e inicia uma nova rodada após confirmação. -->
+    <button type="button" class="top-announcement-restart" id="topAnnouncementRestart" hidden>⟲ Reiniciar bingo</button>
   </aside>
 
   <main class="page">
@@ -88,7 +90,11 @@
         <p class="rules-note">Regra do bingo: é preciso completar a cartela inteira, com as 24 palavras marcadas. O quadrado central é livre.</p>
       </section>
 
-      <footer>Feito para uma noite de Natal nada comportada. ❤️💚</footer>
+      <!-- Créditos e identificação do projeto. O rodapé fica no final da página. -->
+      <footer class="project-footer">
+        <p class="footer-project">ES@2026 - Bingo Natalino Para Confra Outro Rolê - Jogos Educacionais</p>
+        <p>Feito por <strong>Erica Santos</strong> — Graduanda em Gestão de Tecnologia da Informação e Tecnólogo em Informática pelo IFRN · Graduanda em Pedagogia · Rio Grande do Norte</p>
+      </footer>
     </section>
   </main>
   <div class="toast" id="toast" role="status"></div>

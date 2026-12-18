@@ -97,6 +97,8 @@ const playerName = document.getElementById("playerName");
 const topAnnouncement = document.getElementById("topAnnouncement");
 const topAnnouncementText = document.getElementById("topAnnouncementText");
 const topAnnouncementButton = document.getElementById("topAnnouncementButton");
+// Botão extra exibido após o bingo para oferecer uma nova rodada imediatamente.
+const topAnnouncementRestart = document.getElementById("topAnnouncementRestart");
 
 // Padroniza acentos e maiúsculas para comparar palavras sem diferenças de escrita.
 function normalizar(texto) {
@@ -162,9 +164,14 @@ function atualizarAvisoDoTopo() {
   if (ganhadoras.length > 0) {
     topAnnouncement.hidden = false;
     topAnnouncement.className = "top-announcement is-winner";
-    topAnnouncementText.textContent = "🏆 TEM GANHADOR! VAMOS CONFERIR";
+    // A faixa já pergunta sobre a próxima rodada assim que uma cartela fecha.
+    // A conferência continua disponível antes de reiniciar, para não apagar os dados do ganhador.
+    topAnnouncementText.textContent = "🏆 TEM GANHADOR! VAMOS CONFERIR\nDeseja iniciar uma nova rodada?";
     topAnnouncementButton.hidden = false;
     topAnnouncementButton.textContent = "Ver ganhador(es)!";
+    topAnnouncementRestart.hidden = false;
+    topAnnouncementRestart.textContent = "⟲ Sim, reiniciar bingo";
+    topAnnouncementRestart.onclick = reiniciarAposVitoria;
     topAnnouncementButton.onclick = () => {
       // Leva a pessoa até a conferência e abre os detalhes automaticamente.
       conferirTodas();
@@ -182,6 +189,7 @@ function atualizarAvisoDoTopo() {
     topAnnouncement.className = "top-announcement is-near";
     topAnnouncementText.textContent = `Já tem alguém pela bola da sorte 😈🔥 ${nome ? `(${nome})` : `(Cartela ${primeiro.indice + 1})`} está com 23 de 24 palavras!`;
     topAnnouncementButton.hidden = false;
+    topAnnouncementRestart.hidden = true;
     topAnnouncementButton.textContent = "Ver cartela quase completa";
     topAnnouncementButton.onclick = () => {
       cartelaSelecionada = primeiro.indice;
@@ -195,6 +203,7 @@ function atualizarAvisoDoTopo() {
   // Sem cartela quase completa ou vencedora, o aviso desaparece.
   topAnnouncement.hidden = true;
   topAnnouncementButton.hidden = true;
+  topAnnouncementRestart.hidden = true;
 }
 
 function renderizarAbas() {
@@ -319,6 +328,17 @@ function renderizarCartelas() {
   conferirTodas();
   // Mantém o aviso do topo sincronizado com todas as cartelas.
   atualizarAvisoDoTopo();
+}
+
+// Pergunta se a organização deseja começar outra rodada depois de confirmar o vencedor.
+// O histórico e as marcações são zerados, mas os nomes cadastrados nas cartelas são mantidos.
+function reiniciarAposVitoria() {
+  const confirmou = confirm("🎉 Temos um ganhador! Deseja reiniciar o bingo para começar uma nova rodada?\n\nAs palavras sorteadas e as marcações serão zeradas. Os nomes dos jogadores serão mantidos.");
+  if (!confirmou) return;
+
+  iniciarSorteio();
+  mostrarToast("Nova rodada iniciada! Os nomes das cartelas foram mantidos. 🎄");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function iniciarSorteio() {
