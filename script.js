@@ -15,60 +15,74 @@ const palavrasOriginais = [
 // Cartelas cadastradas no sistema. Cada uma tem 25 casas, sendo o centro uma casa livre.
 const cartelas = [
   [
-    "Bisha","Soco na costela","Família","Motel","Ceia",
-    "Boquete","Calcinha","Presente","Safadeza","Bunda",
-    "Abraço","Noite quente","LIVRE","Papai Noel safado","Algemas",
-    "Encalhado","Boneco de neve","Striptease","Safado","Peru assado",
-    "Casado","Ceia quente","Camisinha","Sininho","Vibrador"
+    "Presente","Natal","Nude","Broxada","Estrela",
+    "Contatinho","Ricardão","Ceia quente","Neve","Casado",
+    "Bunda","Beijo","LIVRE","Panetone","Camisinha",
+    "Rena tarada","Boquete","Vibrador","Chocolate","Família",
+    "Guirlanda","Tarado","Safado","Peru assado","Safadeza"
   ],
   [
-    "Noite quente","Fantasia","Bunda","Nude","Safadeza",
-    "Abraço","Soco na costela","Bisha","Ricardão","Encalhado",
-    "Calcinha","Tarado","LIVRE","Fetiche","Ceia",
-    "Beijo","Sininho","Motel","Rena tarada","Ceia quente",
-    "Sapatão","Família","Camisinha","Casado","Guirlanda"
+    "Chocolate","Fetiche","Bisha","Brinde","Safado",
+    "Abraço","Fantasia","Neve","Noite quente","Trenó",
+    "Peru assado","Panetone","LIVRE","Casado","Orgasmo",
+    "Vibrador","Rena tarada","Beijo","Safadeza","Natal",
+    "Pega geral","Sapatão","Ceia quente","Luzes","Boquete"
   ],
   [
-    "Boquete","Casado","Encalhado","Vibrador","Chocolate",
-    "Presente","Abraço","Rena tarada","Natal","Meia natalina",
-    "Luzes","Bunda","LIVRE","Peru assado","Fetiche",
-    "Ricardão","Tarado","Orgasmo","Presente surpresa","Trenó",
-    "Sapatão","Sininho","Pega geral","Panetone","Safadeza"
+    "Casado","Calcinha","Tarado","Ceia quente","Presente",
+    "Luzes","Natal","Meia natalina","Bunda","Boneco de neve",
+    "Família","Nude","LIVRE","Vibrador","Safado",
+    "Broxada","Trenó","Pega geral","Safadeza","Árvore",
+    "Orgasmo","Abraço","Guirlanda","Peru assado","Striptease"
   ],
   [
-    "Peru assado","Abraço","Família","Safadeza","Bisha",
-    "Boquete","Orgasmo","Broxada","Beijo","Casado",
-    "Boneco de neve","Estrela","LIVRE","Brinde","Rena tarada",
-    "Presente","Noite quente","Meia natalina","Árvore","Bunda",
-    "Safado","Calcinha","Guirlanda","Presente surpresa","Motel"
+    "Boquete","Estrela","Nude","Bisha","Tarado",
+    "Orgasmo","Rena tarada","Boneco de neve","Pega geral","Casado",
+    "Guirlanda","Safadeza","LIVRE","Neve","Beijo",
+    "Soco na costela","Vibrador","Bunda","Brinde","Sapatão",
+    "Chocolate","Presente","Contatinho","Safado","Árvore"
   ],
   [
-    "Meia natalina","Pega geral","Chocolate","Sininho","Motel",
-    "Sino tocando","Presente","Vibrador","Árvore","Panetone",
-    "Brinde","Boneco de neve","LIVRE","Nude","Fantasia",
-    "Orgasmo","Bisha","Safadeza","Família","Natal",
-    "Noite quente","Luzes","Bunda","Fetiche","Casado"
+    "Safado","Neve","Meia natalina","Bisha","Calcinha",
+    "Ceia quente","Luzes","Natal","Safadeza","Árvore",
+    "Pega geral","Contatinho","LIVRE","Encalhado","Sino tocando",
+    "Noite quente","Fantasia","Presente","Brinde","Algemas",
+    "Striptease","Ceia","Orgasmo","Papai Noel safado","Tarado"
   ],
   [
-    "Chocolate","Boquete","Trenó","Contatinho","Safadeza",
-    "Safado","Ceia quente","Bisha","Algemas","Peru assado",
-    "Vibrador","Broxada","LIVRE","Noite quente","Camisinha",
-    "Calcinha","Ceia","Neve","Abraço","Nude",
-    "Panetone","Motel","Encalhado","Presente surpresa","Sapatão"
+    "Estrela","Tarado","Contatinho","Presente surpresa","Ceia",
+    "Presente","Safado","Papai Noel safado","Ricardão","Safadeza",
+    "Guirlanda","Neve","LIVRE","Soco na costela","Fantasia",
+    "Meia natalina","Broxada","Encalhado","Striptease","Árvore",
+    "Orgasmo","Sininho","Sapatão","Rena tarada","Luzes"
   ],
   [
-    "Natal","Casado","Panetone","Neve","Motel",
-    "Peru assado","Noite quente","Ceia quente","Camisinha","Ricardão",
-    "Trenó","Abraço","LIVRE","Presente","Chocolate",
-    "Rena tarada","Orgasmo","Presente surpresa","Encalhado","Soco na costela",
-    "Calcinha","Striptease","Fantasia","Estrela","Meia natalina"
+    "Bisha","Beijo","Contatinho","Casado","Bunda",
+    "Abraço","Ricardão","Orgasmo","Trenó","Motel",
+    "Camisinha","Panetone","LIVRE","Noite quente","Meia natalina",
+    "Encalhado","Chocolate","Fantasia","Broxada","Rena tarada",
+    "Brinde","Família","Ceia quente","Safado","Sino tocando"
   ],
   [
-    "Nude","Brinde","Presente surpresa","Neve","Algemas",
-    "Panetone","Sininho","Peru assado","Boneco de neve","Ricardão",
-    "Tarado","Contatinho","LIVRE","Fetiche","Árvore",
-    "Boquete","Meia natalina","Bisha","Ceia","Encalhado",
-    "Bunda","Natal","Safadeza","Striptease","Trenó"
+    "Ceia quente","Nude","Pega geral","Algemas","Família",
+    "Presente","Soco na costela","Calcinha","Ricardão","Meia natalina",
+    "Noite quente","Camisinha","LIVRE","Safado","Sapatão",
+    "Fantasia","Chocolate","Árvore","Vibrador","Tarado",
+    "Panetone","Luzes","Abraço","Rena tarada","Estrela"
+  ],
+  [
+    "Calcinha","Sininho","Motel","Vibrador","Meia natalina",
+    "Striptease","Panetone","Fantasia","Noite quente","Presente surpresa",
+    "Natal","Safado","LIVRE","Pega geral","Boquete",
+    "Casado","Rena tarada","Tarado","Árvore","Contatinho",
+    "Peru assado","Abraço","Ceia quente","Bunda","Algemas"
+  ],
+  [
+    "Vibrador","Boneco de neve","Calcinha","Safadeza","Ricardão",
+    "Pega geral","Estrela","Sino tocando","Casado","Brinde",
+    "Chocolate","Panetone","LIVRE","Sininho","Encalhado",
+    "Presente","Presente surpresa","Boquete","Ceia","Família",
+    "Neve","Abraço","Ceia quente","Natal","Contatinho"
   ]
 ];
 
